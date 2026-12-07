@@ -23,8 +23,17 @@ class loginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'personal_code' => 'required',
-            'password' => 'required',
+            'personal_code' => [
+                'required',
+                'string',
+                'max:20',
+            ],
+            'password' => [
+                'required',
+                'string',
+                'min:4',
+                'max:100',
+            ],
         ];
     }
 }
