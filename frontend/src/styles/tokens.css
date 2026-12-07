@@ -1,0 +1,51 @@
+@font-face { font-family: 'IRANYekan'; font-weight: 100; font-display: swap; src: url('../assets/fonts/IRANYekan-thin.ttf') format('truetype'); }
+@font-face { font-family: 'IRANYekan'; font-weight: 300; font-display: swap; src: url('../assets/fonts/IRANYekan-light.ttf') format('truetype'); }
+@font-face { font-family: 'IRANYekan'; font-weight: 400; font-display: swap; src: url('../assets/fonts/IRANYekan-regular.ttf') format('truetype'); }
+@font-face { font-family: 'IRANYekan'; font-weight: 500; font-display: swap; src: url('../assets/fonts/IRANYekan-medium.ttf') format('truetype'); }
+@font-face { font-family: 'IRANYekan'; font-weight: 700; font-display: swap; src: url('../assets/fonts/IRANYekan-bold.ttf') format('truetype'); }
+@font-face { font-family: 'IRANYekan'; font-weight: 900; font-display: swap; src: url('../assets/fonts/IRANYekan-black.ttf') format('truetype'); }
+
+:root {
+  /* ── Color palette (از فایل Color Palette) ── */
+  --primary-50: #fbf7fc;
+  --primary-300: #b599ba;
+  --primary-800: #562c5a;
+  --primary: #3d183f;
+
+  --secondary-50: #f3f7fc;
+  --secondary-300: #9abedf;
+  --secondary: #3e7cb1;
+  --secondary-800: #244668;
+
+  --text-light: #f5f7fa;
+  --text-500: #5383a4;
+  --text-800: #2f485d;
+  --text-dark: #1d2834;
+
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --border: #e3e8ef;
+
+  --success: #21865b;
+  --danger: #d64545;
+
+  /* ── Typography scale (از فایل Typography؛ فونت ایران‌یکان) ── */
+  --font: 'IRANYekan', 'Vazirmatn', Tahoma, sans-serif;
+  --fs-2xs: 12px;
+  --fs-xs: 14px;
+  --fs-sm: 16px;
+  --fs-base: 18px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 28px;
+  --fs-4xl: 32px;
+  --fs-5xl: 40px;
+  --fs-6xl: 48px;
+
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --shadow: 0 1px 2px rgba(29, 40, 52, 0.04), 0 8px 24px rgba(61, 24, 63, 0.06);
+  --sidebar-w: 276px;
+  --ring: 0 0 0 3px rgba(62, 124, 177, 0.35);
+}

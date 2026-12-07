@@ -6,7 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Issue extends Model
 {
+
     protected $table = 'Issue';
+
+    public $timestamps = false;
 
     protected $fillable = [
         'user_id',
@@ -14,6 +17,8 @@ class Issue extends Model
         'title',
         'description',
         'priority_level',
+        'submitted_at',
+
     ];
 
     public function user(){

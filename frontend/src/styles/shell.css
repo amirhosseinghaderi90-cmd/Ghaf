@@ -1,0 +1,79 @@
+.shell { --sw: 248px; min-height: 100vh; display: grid; grid-template-columns: var(--sw) minmax(0, 1fr); transition: grid-template-columns .2s ease; }
+.shell.is-collapsed { --sw: 96px; }
+
+/* ───── Sidebar (سمت راست؛ گوشه‌های سمت چپ گرد) ───── */
+.sidebar {
+  position: sticky; top: 0; height: 100vh; z-index: 30; display: flex; flex-direction: column;
+  padding: 28px 16px 24px; background: var(--primary-800); color: #fff;
+  border-start-end-radius: 28px; border-end-end-radius: 28px;
+}
+.sidebar-logo { width: 84px; height: auto; margin: 0 auto 48px; transition: width .2s; }
+.is-collapsed .sidebar-logo { width: 52px; }
+.nav { display: grid; gap: 14px; }
+.nav-link {
+  display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 18px; border-radius: 16px; border: 0;
+  background: transparent; color: #fff; font-size: var(--fs-xl); font-weight: 500; white-space: nowrap; cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.nav-link:hover { background: rgba(255, 255, 255, .1); }
+.nav-link.active { background: var(--primary-50); color: var(--primary-800); font-weight: 700; }
+.nav-link svg { flex: none; }
+.logout { margin-top: auto; width: 100%; font-size: var(--fs-base); color: rgba(255, 255, 255, .85); }
+.logout:disabled { opacity: .6; }
+.is-collapsed .nav-label { display: none; }
+.is-collapsed .nav-link { justify-content: center; padding: 0; }
+
+/* زبانهٔ جمع‌کردن منو: برش روشن روی لبهٔ سمت چپ سایدبار */
+.collapse-tab {
+  position: absolute; top: 34px; inset-inline-end: 0; width: 22px; height: 56px; padding: 0; border: 0; cursor: pointer;
+  display: grid; place-items: center; color: var(--secondary-800);
+  background: #fcfcfd; border-radius: 0 18px 18px 0;
+}
+.sidebar-close, .menu-btn { display: none; }
+
+/* ───── Header ───── */
+.main-col { min-width: 0; display: flex; flex-direction: column; }
+.header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 126px; padding: 0 36px;
+  background: linear-gradient(180deg, #fcfcfd 0%, #f9fafc 100%);
+}
+.header-date { display: flex; align-items: center; gap: 12px; font-size: var(--fs-sm); font-weight: 500; color: var(--text-dark); }
+.header-user { display: flex; align-items: center; gap: 18px; margin-inline-start: auto; }
+.header-avatar { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; background: var(--secondary-50); }
+.header-name { font-size: var(--fs-sm); font-weight: 700; color: var(--text-dark); line-height: 1.6; }
+.header-role { font-size: var(--fs-xs); color: #5b6773; line-height: 1.6; }
+
+.content { width: 100%; padding: 8px 36px 64px; }
+
+.scrim { display: none; }
+
+/* ───── تبلت و موبایل: منوی کشویی ───── */
+@media (max-width: 1023px) {
+  .shell, .shell.is-collapsed { display: block; }
+  .collapse-tab { display: none; }
+  .sidebar {
+    position: fixed; top: 0; bottom: 0; inset-inline-start: 0; height: auto; width: min(300px, 84vw); z-index: 40;
+    transform: translateX(100%); transition: transform .25s ease; visibility: hidden; border-radius: 0 28px 28px 0;
+  }
+  .sidebar.is-open { transform: none; visibility: visible; }
+  .is-collapsed .nav-label { display: inline; }
+  .is-collapsed .nav-link { justify-content: flex-start; padding: 0 18px; }
+  .is-collapsed .sidebar-logo { width: 84px; }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(29, 40, 52, .5); }
+  .sidebar-close { display: grid; place-items: center; position: absolute; top: 16px; inset-inline-end: 14px; width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: #fff; }
+  .menu-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--primary-800); color: #fff; flex: none; }
+  .header { min-height: 92px; padding: 0 24px; }
+  .header-avatar { width: 52px; height: 52px; }
+  .content { padding: 8px 24px 48px; }
+}
+@media (max-width: 640px) {
+  .header { padding: 0 16px; min-height: 80px; gap: 10px; }
+  .header-date { font-size: var(--fs-xs); gap: 8px; }
+  .header-date svg { width: 22px; height: 22px; }
+  .header-user { gap: 10px; }
+  .header-avatar { width: 44px; height: 44px; }
+  .header-role { display: none; }
+  .header-name { font-size: var(--fs-xs); }
+  .content { padding: 8px 16px 40px; }
+}
+@media (max-width: 420px) { .header-user-text { display: none; } }
