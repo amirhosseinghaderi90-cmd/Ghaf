@@ -3,28 +3,26 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\StoreIssueRequest;
 use App\Models\Issue;
 use App\Support\ApiHelper;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class IssueController extends Controller
 {
     // POST /api/issues  (ثبت تیکت جدید)
-    public function store(Request $request)
+    public function store(StoreIssueRequest $request): JsonResponse
     {
-        $unitNumber = ApiHelper::unitNumber($request->input('unitId'));
-        $importance = (int) $request->input('importance');
-
-        if (!$request->input('title') || !$request->input('description') || !$unitNumber || $importance < 1 || $importance > 5) {
-            return ApiHelper::error(422, 'VALIDATION', 'اطلاعات تیکت کامل یا درست نیست.');
-        }
+        $validated = $request->validated();
 
         $issue = Issue::create([
             'user_id' => $request->user()->id,
-            'unit_id' => $unitNumber,
-            'title' => trim($request->input('title')),
-            'description' => trim($request->input('description')),
-            'priority_level' => $importance,
+            'unit_id' => ApiHelper::unitNumber($validated['unitId']),
+            'title' => $validated['title'],
+            'description' => $validated['description'],
+            'priority_level' => (int) $validated['importance'],
             'submitted_at' => now(),
         ]);
 
@@ -50,21 +48,21 @@ class IssueController extends Controller
     }
 
     // GET /api/issues/stats  (آمار همه تیکت‌ها - فقط مدیر)
-    public function stats(Request $request)
+    public function stats(Request $request): JsonResponse
     {
         if ($request->user()->role !== 'manager') {
             return ApiHelper::error(403, 'FORBIDDEN', 'شما به این بخش دسترسی ندارید.');
         }
 
-        return response()->json(ApiHelper::statsData(Issue::all()));
+        return response()->json($this->buildStats(Issue::query()));
     }
 
     // GET /api/issues/mine/stats  (آمار تیکت‌های خود کاربر)
-    public function mineStats(Request $request)
+    public function mineStats(Request $request): JsonResponse
     {
-        $issues = Issue::where('user_id', $request->user()->id)->get();
+        $query = Issue::where('user_id', $request->user()->id);
 
-        return response()->json(ApiHelper::statsData($issues));
+        return response()->json($this->buildStats($query));
     }
 
     // GET /api/issues/{id}  (جزئیات یک تیکت)
@@ -98,7 +96,7 @@ class IssueController extends Controller
         }
 
         $page = max(1, (int) $request->query('page', 1));
-        $pageSize = max(1, (int) $request->query('pageSize', 10));
+        $pageSize = min(100, max(1, (int) $request->query('pageSize', 10)));
 
         $total = $query->count();
 
@@ -114,6 +112,35 @@ class IssueController extends Controller
             'total' => $total,
             'page' => $page,
             'pageSize' => $pageSize,
+        ];
+    }
+
+    /**
+     * Compute issue statistics in SQL instead of loading all models into memory.
+     *
+     * @return array{total: int, byUnit: array<string, int>, highImportance: int}
+     */
+    private function buildStats(Builder $query): array
+    {
+        $byUnit = array_fill_keys(array_values(ApiHelper::UNIT_CODES), 0);
+
+        $unitCounts = (clone $query)
+            ->selectRaw('unit_id, COUNT(*) as aggregate')
+            ->groupBy('unit_id')
+            ->pluck('aggregate', 'unit_id');
+
+        foreach ($unitCounts as $unitId => $count) {
+            $byUnit[ApiHelper::unitCode((int) $unitId)] += (int) $count;
+        }
+
+        $summary = (clone $query)
+            ->selectRaw('COUNT(*) as total, COALESCE(SUM(CASE WHEN priority_level >= 4 THEN 1 ELSE 0 END), 0) as high_importance')
+            ->first();
+
+        return [
+            'total' => (int) ($summary->total ?? 0),
+            'byUnit' => $byUnit,
+            'highImportance' => (int) ($summary->high_importance ?? 0),
         ];
     }
 }
